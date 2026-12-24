@@ -12,7 +12,7 @@ export default function Home() {
   const add = (p) => {
     const c = getCart(), found = c.find((i) => i.id === p._id);
     if (found) found.qty = Math.min(found.qty + 1, p.stock);
-    else c.push({ id: p._id, title: p.title, price: p.price, qty: 1 });
+    else c.push({ id: p._id, title: p.title, description: p.description, category: p.category, image: p.image, price: p.price, qty: 1 });
     saveCart(c); setMsg(p.title + ' added to cart');
   };
   return (<>

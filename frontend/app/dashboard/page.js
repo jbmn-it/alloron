@@ -20,6 +20,7 @@ export default function Dashboard() {
     <h1 className="text-2xl font-bold">Paid sales: ৳{data.sales}</h1><p>{msg}</p>
     <form onSubmit={add} className="box grid gap-2 md:grid-cols-3">
       <input name="title" className="input" placeholder="Product name" required />
+      <input name="description" className="input" placeholder="Product details / description" />
       <select name="category" className="input">{['Electronics', 'Fashion', 'Grocery', 'Home', 'Beauty'].map((c) => <option key={c}>{c}</option>)}</select>
       <input name="price" type="number" min="1" className="input" placeholder="Price (৳)" required />
       <input name="stock" type="number" min="0" className="input" placeholder="Stock" required />
@@ -34,10 +35,20 @@ export default function Dashboard() {
     <h2 className="text-xl font-bold">Orders</h2>
     {data.orders.map((o) => (<div key={o._id} className="box">
       <p>{o.address}, {o.phone} (payment {o.paid})</p>
-      {o.items.map((i) => (<label key={i._id} className="flex gap-2">{i.title} × {i.qty}
-        <select disabled={!['paid', 'cod'].includes(o.paid)} value={i.status} onChange={(e) => act(`/seller/orders/${o._id}/${i._id}`, 'PATCH', { status: e.target.value })}>
-          <option>pending</option><option>shipped</option><option>delivered</option>
-        </select></label>))}
+      {o.items.map((i) => (<div key={i._id} className="flex gap-3 border-b py-3">
+        {i.image && <img src={i.image} alt={i.title} className="h-20 w-20 rounded object-cover" />}
+        <div className="mr-auto">
+          <p className="font-semibold">{i.title} × {i.qty}</p>
+          {i.category && <p className="text-sm text-slate-500">{i.category}</p>}
+          {i.description && <p className="text-sm">{i.description}</p>}
+          <p>৳{i.price} each · Subtotal ৳{i.price * i.qty}</p>
+        </div>
+        <label className="flex items-center gap-2">Delivery
+          <select disabled={!['paid', 'cod'].includes(o.paid)} value={i.status} onChange={(e) => act(`/seller/orders/${o._id}/${i._id}`, 'PATCH', { status: e.target.value })}>
+            <option>pending</option><option>shipped</option><option>delivered</option>
+          </select>
+        </label>
+      </div>))}
     </div>))}
   </div>);
 }

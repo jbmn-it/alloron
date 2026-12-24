@@ -20,9 +20,15 @@ export default function Checkout() {
   if (!cart.length) return <p>{msg || 'Your cart is empty. Add something from the shop.'}</p>;
   return (<div className="grid gap-4 md:grid-cols-2">
     <section className="box">
-      {cart.map((i) => (<div key={i.id} className="flex items-center gap-2 border-b py-2">
-        <span className="mr-auto">{i.title}</span>
-        <input type="number" min="1" className="input !w-20" value={i.qty}
+      {cart.map((i) => (<div key={i.id} className="flex gap-3 border-b py-3">
+        {i.image && <img src={i.image} alt={i.title} className="h-20 w-20 rounded object-cover" />}
+        <div className="mr-auto">
+          <p className="font-semibold">{i.title}</p>
+          {i.category && <p className="text-sm text-slate-500">{i.category}</p>}
+          {i.description && <p className="text-sm">{i.description}</p>}
+          <p>৳{i.price} each</p>
+        </div>
+        <input aria-label={`Quantity for ${i.title}`} type="number" min="1" className="input !w-20" value={i.qty}
           onChange={(e) => update(cart.map((x) => x.id === i.id ? { ...x, qty: Math.max(1, Math.floor(+e.target.value) || 1) } : x))} />
         <span>৳{i.price * i.qty}</span>
         <button onClick={() => update(cart.filter((x) => x.id !== i.id))}>Remove</button>

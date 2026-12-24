@@ -18,7 +18,7 @@ exports.Product = model('Product', new Schema({
 }, { timestamps: true }));
 exports.Order = model('Order', new Schema({
   customer: ref('User'),
-  items: [{ product: ref('Product'), seller: ref('User'), title: String, price: Number, qty: Number,
+  items: [{ product: ref('Product'), seller: ref('User'), title: String, description: String, category: String, image: String, price: Number, qty: Number,
     status: { type: String, enum: ['pending', 'shipped', 'delivered'], default: 'pending' } }],
   total: Number,
   address: { type: String, required: true },

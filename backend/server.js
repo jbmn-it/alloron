@@ -70,12 +70,13 @@ app.post('/api/orders', auth(), h(async (req, res) => {
       if (!Number.isInteger(qty) || qty < 1) fail(400, 'Invalid quantity');
       const p = await Product.findOneAndUpdate({ _id: id, active: true, stock: { $gte: qty } }, { $inc: { stock: -qty } });
       if (!p) fail(409, 'An item is out of stock');
-      taken.push({ product: p._id, seller: p.seller, title: p.title, price: p.price, qty });
+      taken.push({ product: p._id, seller: p.seller, title: p.title, description: p.description,
+        category: p.category, image: p.image, price: p.price, qty });
     }
     const total = taken.reduce((s, i) => s + i.price * i.qty, DELIVERY);
     res.status(201).json(await Order.create({ customer: req.user._id, items: taken, total, address, phone,
       payment: method === 'cod'
-        ? { method, status: 'cod' }
+        ? { method, trxId: `COD-${new mongoose.Types.ObjectId()}`, status: 'cod' }
         : { method, trxId: String(trxId).trim().toUpperCase(), status: 'checking' } }));
   } catch (e) { await restock(taken); throw e; }
 }));
