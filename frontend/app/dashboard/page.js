@@ -10,7 +10,7 @@ export default function Dashboard() {
   if (role === 'admin') return (<div className="space-y-3"><p>{msg}</p>
     {!data.length && <p>No payments waiting.</p>}
     {data.map((o) => (<div key={o._id} className="box flex flex-wrap items-center gap-3">
-      <span className="mr-auto">{o.payment.method} {o.payment.trxId}: ৳{o.total} from {o.phone}</span>
+      <span className="mr-auto">{o.payment.method} {o.payment.trxId ? o.payment.trxId + ' - ' : ''}৳{o.total} from {o.phone}</span>
       <button className="btn" onClick={() => act('/admin/payments/' + o._id, 'PATCH', { approve: true })}>Approve</button>
       <button onClick={() => act('/admin/payments/' + o._id, 'PATCH', { approve: false })}>Reject</button>
     </div>))}
@@ -35,7 +35,7 @@ export default function Dashboard() {
     {data.orders.map((o) => (<div key={o._id} className="box">
       <p>{o.address}, {o.phone} (payment {o.paid})</p>
       {o.items.map((i) => (<label key={i._id} className="flex gap-2">{i.title} × {i.qty}
-        <select disabled={o.paid !== 'paid'} value={i.status} onChange={(e) => act(`/seller/orders/${o._id}/${i._id}`, 'PATCH', { status: e.target.value })}>
+        <select disabled={!['paid', 'cod'].includes(o.paid)} value={i.status} onChange={(e) => act(`/seller/orders/${o._id}/${i._id}`, 'PATCH', { status: e.target.value })}>
           <option>pending</option><option>shipped</option><option>delivered</option>
         </select></label>))}
     </div>))}

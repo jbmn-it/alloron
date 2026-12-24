@@ -24,8 +24,8 @@ exports.Order = model('Order', new Schema({
   address: { type: String, required: true },
   phone: { type: String, required: true },
   payment: {
-    method: { type: String, enum: ['bkash', 'nagad'], required: true },
-    trxId: { type: String, required: true, unique: true },
-    status: { type: String, enum: ['checking', 'paid', 'rejected'], default: 'checking' },
+    method: { type: String, enum: ['bkash', 'nagad', 'cod'], required: true },
+    trxId: { type: String, sparse: true, unique: true },
+    status: { type: String, enum: ['checking', 'paid', 'rejected', 'cod'], default: 'checking' },
   },
 }, { timestamps: true }));

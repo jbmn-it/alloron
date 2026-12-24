@@ -9,7 +9,11 @@ export default function Checkout() {
   const total = cart.reduce((s, i) => s + i.price * i.qty, 60);
   const order = async (e) => {
     e.preventDefault();
-    try { await api('/orders', 'POST', { ...f, items: cart }); update([]); setMsg('Order placed. We are checking your payment.'); }
+    try {
+      await api('/orders', 'POST', { ...f, items: cart });
+      update([]);
+      setMsg(f.method === 'cod' ? 'Order placed. Pay cash when your order arrives.' : 'Order placed. We are checking your payment.');
+    }
     catch (x) { setMsg(x.message); }
   };
   const field = (k, label) => <input className="input" required placeholder={label} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />;
@@ -28,10 +32,11 @@ export default function Checkout() {
     <form onSubmit={order} className="box space-y-3">
       {field('address', 'Delivery address')}{field('phone', 'Mobile number (01...)')}
       <select className="input" value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })}>
-        <option value="bkash">bKash</option><option value="nagad">Nagad</option>
+        <option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="cod">Cash on Delivery</option>
       </select>
-      <p>Send ৳{total} to <b>{NUM[f.method]}</b>, then enter the transaction ID.</p>
-      {field('trxId', 'Transaction ID (TrxID)')}
+      {f.method === 'cod'
+        ? <p>You will pay <b>৳{total}</b> in cash when the order is delivered.</p>
+        : <><p>Send ৳{total} to <b>{NUM[f.method]}</b>, then enter the transaction ID.</p>{field('trxId', 'Transaction ID (TrxID)')}</>}
       <button className="btn w-full">Place order</button>
       <p role="alert">{msg}</p>
     </form>

@@ -62,7 +62,8 @@ app.post('/api/orders', auth(), h(async (req, res) => {
   const { items, address, phone, method, trxId } = req.body;
   if (!Array.isArray(items) || !items.length) fail(400, 'Cart is empty');
   if (!address || !/^01\d{9}$/.test(phone)) fail(400, 'Enter an address and 11-digit mobile number');
-  if (!['bkash', 'nagad'].includes(method) || !String(trxId || '').trim()) fail(400, 'Choose bKash or Nagad and enter the TrxID');
+  if (!['bkash', 'nagad', 'cod'].includes(method)) fail(400, 'Choose a valid payment method');
+  if (method !== 'cod' && !String(trxId || '').trim()) fail(400, 'Enter the bKash or Nagad TrxID');
   const taken = [];
   try {
     for (const { id, qty } of items) {
@@ -73,7 +74,9 @@ app.post('/api/orders', auth(), h(async (req, res) => {
     }
     const total = taken.reduce((s, i) => s + i.price * i.qty, DELIVERY);
     res.status(201).json(await Order.create({ customer: req.user._id, items: taken, total, address, phone,
-      payment: { method, trxId: String(trxId).trim().toUpperCase() } }));
+      payment: method === 'cod'
+        ? { method, status: 'cod' }
+        : { method, trxId: String(trxId).trim().toUpperCase(), status: 'checking' } }));
   } catch (e) { await restock(taken); throw e; }
 }));
 app.get('/api/orders/mine', auth(), h(async (req, res) => {
@@ -90,7 +93,7 @@ app.get('/api/seller/dashboard', auth('seller'), h(async (req, res) => {
   res.json({ products, orders, sales });
 }));
 app.patch('/api/seller/orders/:id/:item', auth('seller'), h(async (req, res) => {
-  const o = await Order.findOne({ _id: req.params.id, 'payment.status': 'paid' });
+  const o = await Order.findOne({ _id: req.params.id, 'payment.status': { $in: ['paid', 'cod'] } });
   const item = o?.items.id(req.params.item);
   if (!item || String(item.seller) !== req.user.id) fail(404, 'No paid order item found');
   item.status = req.body.status;
